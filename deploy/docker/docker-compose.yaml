@@ -155,6 +155,7 @@ services:
       # - "1777:1777"     # pprof extension
       - "4317:4317" # OTLP gRPC receiver
       - "4318:4318" # OTLP HTTP receiver
+      - "8125:8125/udp" # OTLP HTTP receiver
     extra_hosts:
       - "host.docker.internal:host-gateway"
   signoz-telemetrystore-migrator:

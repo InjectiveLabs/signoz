@@ -24,20 +24,23 @@ receivers:
             labels:
               job_name: otel-collector
         - job_name: cometbft-prometheus
-          scrape_interval: 10s
+          scrape_interval: 1s
           static_configs:
           - targets:
               - host.docker.internal:26660
             labels:
               job_name: cometbft-prometheus
+  datadog:
+    endpoint: 0.0.0.0:8125
+    read_timeout: 60s
 processors:
   batch:
-    send_batch_size: 10000
-    send_batch_max_size: 11000
-    timeout: 10s
+    send_batch_size: 1024
+    send_batch_max_size: 2048
+    timeout: 5s
   batch/meter:
-    send_batch_max_size: 25000
-    send_batch_size: 20000
+    send_batch_max_size: 2048
+    send_batch_size: 1024
     timeout: 1s
   resourcedetection:
     # Using OTEL_RESOURCE_ATTRIBUTES envvar, env detector adds custom labels.
@@ -113,6 +116,10 @@ service:
       exporters: [signozclickhousemetrics, metadataexporter, signozmeter]
     metrics/prometheus:
       receivers: [prometheus]
+      processors: [batch]
+      exporters: [signozclickhousemetrics, metadataexporter, signozmeter]
+    metrics/datadog:
+      receivers: [datadog]
       processors: [batch]
       exporters: [signozclickhousemetrics, metadataexporter, signozmeter]
     logs:
