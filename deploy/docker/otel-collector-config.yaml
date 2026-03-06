@@ -33,6 +33,9 @@ receivers:
   datadog:
     endpoint: 0.0.0.0:8125
     read_timeout: 60s
+  filelog/app:
+    include: [/tmp/app.log]
+    start_at: end
 processors:
   batch:
     send_batch_size: 1024
@@ -123,7 +126,7 @@ service:
       processors: [batch]
       exporters: [signozclickhousemetrics, metadataexporter, signozmeter]
     logs:
-      receivers: [otlp]
+      receivers: [otlp, filelog/app]
       processors: [batch]
       exporters: [clickhouselogsexporter, metadataexporter, signozmeter]
     metrics/meter:
